@@ -270,9 +270,37 @@ async def test_a_hub_that_is_not_loaded_is_refused(hass):
     )()
     with pytest.raises(ServiceValidationError):
         await track(contents_call)
-    # Untracking never needs the store, so an unloaded hub is simply edited.
     await untrack(type("Call", (), {"data": {CONF_TRACKING_CODE: IN_AWB}})())
     assert entry.options[CONF_PARCELS] == []
+
+
+async def test_untrack_on_an_unloaded_hub_forgets_the_stored_contents(
+    hass, hass_storage
+):
+    entry = _hub([IN_AWB])
+    await _setup(hass, entry)
+    key = f"{DOMAIN}.contents.{entry.entry_id}"
+    await _call(
+        hass, "update_contents", {CONF_TRACKING_CODE: IN_AWB, "contents": SHOES}
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    assert SHOES in str(hass_storage[key])
+
+    untrack = _handler(hass, "untrack_parcel")
+    await hass.config_entries.async_unload(entry.entry_id)
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    await untrack(type("Call", (), {"data": {CONF_TRACKING_CODE: IN_AWB}})())
+    assert entry.options[CONF_PARCELS] == []
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10))
+    await hass.async_block_till_done()
+    assert SHOES not in str(hass_storage[key])
+
+    entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    await _setup(hass, entry)
+    with patch(TRACE, side_effect=_trace):
+        await _call(hass, "track_parcel", {CONF_TRACKING_CODE: IN_AWB})
+    assert _contents(entry, IN_AWB) is None
 
 
 # --- account and routing ---------------------------------------------------
