@@ -55,6 +55,7 @@ A custom Home Assistant integration that tracks your [Cargus](https://www.cargus
   account), or a Cargus parcel and its AWB, a nine- or ten-digit number (from
   the shipping confirmation or the sender)
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -70,6 +71,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/cargus` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
