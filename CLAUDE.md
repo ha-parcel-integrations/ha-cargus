@@ -66,7 +66,7 @@ has the list helpers both sources share).
   probed once per direction and logged as a shape, for a future switch.
 - **Sign-in is a scripted B2C login with the stored password**, on its own
   short-lived session (and the refresh too): B2C cookies must never land in
-  HA's shared jar (the PPL CZ failure). A still-valid access token is reused,
+  HA's shared jar. A still-valid access token is reused,
   an expired one refreshed, a refused refresh falls back to a full sign-in;
   only a rejected password raises `ConfigEntryAuthFailed`. Tokens persist in
   `entry.data`. Session eviction against the app is untested.
@@ -82,7 +82,7 @@ has the list helpers both sources share).
   one-shot WARNING asking for a report; `delivery_window` sits in the
   account's `PENDING_CAPABILITIES_BY_VARIANT` until a real one is seen.
 - **Capabilities are per source** (`CAPABILITIES_BY_VARIANT` /
-  `PENDING_CAPABILITIES_BY_VARIANT`, `"Tracking"`/`"Account"`, bpost's shape);
+  `PENDING_CAPABILITIES_BY_VARIANT`, `"Tracking"`/`"Account"`);
   the flat names are aliases of the tracking variant.
 - **Account options reload** (`OptionsFlowWithReload`, no update listener);
   the tracking hub keeps its listener and live refresh, so its flow sets
@@ -117,7 +117,7 @@ has the list helpers both sources share).
   scan's time. Any other unmapped wording falls back to the newest mappable
   earlier event, then the summary, then `unknown`, with a one-shot WARNING.
   A failed attempt (`Consignee not home`, `Bad Address`, seen on a real
-  account) is `problem`, as Canada Post files its attempted delivery.
+  account) is `problem`.
   `at_pickup_point` and `returning` are unreachable until a wording is seen
   (pending; the pickup sensors read 0 meanwhile).
   A parcel handed to a third party stays on its last warehouse scan; no
@@ -215,8 +215,8 @@ follows from the carrier, not from taste:
 - **Account-based** — the account feed distinguishes them, so derive it and
   never ask the user. A shipment matching neither side logs a one-shot
   warning and defaults to incoming rather than disappearing from every list.
-  References: `ha-ppl-cz` (one call, split on a field), `ha-dhl-nl` (a
-  separate "sent" endpoint).
+  That is either one call split on a direction field, or a separate "sent"
+  endpoint.
 - **Account-less** — the payload cannot reveal it (the user's own parcel and
   a stranger's look alike, and there is no account identity to compare a
   party against), so the **user declares it per parcel**: two menu entries in
@@ -224,7 +224,7 @@ follows from the carrier, not from taste:
   `track_parcel`. Store it as `CONF_DIRECTION` on the `CONF_PARCELS` dicts,
   defaulting to incoming, so entries written before the option existed need no
   migration. Re-filing a code under the other direction moves it instead of
-  erroring — that is the correction path. Reference: `ha-packeta`.
+  erroring — that is the correction path.
   **Never infer direction from free-text event wording**: a handover sentence
   that happens to name the drop-off point is not a structured field, says
   nothing before handover, and silently ties the split to one locale.
