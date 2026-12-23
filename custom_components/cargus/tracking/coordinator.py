@@ -207,16 +207,24 @@ class CargusCoordinator(DataUpdateCoordinator[list[dict]]):
             parcel["contents"] = user_value
         return parcel
 
-    def _published_parcels(self) -> list[dict]:
-        """Every parcel the coordinator currently publishes."""
-        return [*(self.data or []), *self.delivered]
+    def _reapplied(self, parcels: list[dict]) -> list[dict]:
+        """Copies of ``parcels`` with the contents store applied afresh."""
+        return [
+            self._apply_contents({**parcel, "contents": None}) for parcel in parcels
+        ]
+
+    def _republish_contents(self) -> None:
+        self.data = self._reapplied(self.data or [])
+        self.delivered = self._reapplied(self.delivered)
 
     @callback
     def async_reapply_contents(self) -> None:
-        """Re-read the contents store into the published parcels, without a poll."""
-        for parcel in self._published_parcels():
-            parcel["contents"] = None
-            self._apply_contents(parcel)
+        """Re-read the contents store into the published parcels, without a poll.
+
+        Publishes new dicts: Home Assistant's current states hold the old ones,
+        so changing those in place would look like no change at all.
+        """
+        self._republish_contents()
         self.async_update_listeners()
 
     @property

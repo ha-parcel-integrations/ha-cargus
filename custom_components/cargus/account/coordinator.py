@@ -63,8 +63,10 @@ class CargusAccountCoordinator(CargusCoordinator):
         self._full_awb_probed: set[bool] = set()
         self.inbox_size = 0
 
-    def _published_parcels(self) -> list[dict]:
-        return [*super()._published_parcels(), *self.outgoing, *self.delivered_outgoing]
+    def _republish_contents(self) -> None:
+        super()._republish_contents()
+        self.outgoing = self._reapplied(self.outgoing)
+        self.delivered_outgoing = self._reapplied(self.delivered_outgoing)
 
     async def _async_update_data(self) -> list[dict]:
         try:
