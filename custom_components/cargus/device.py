@@ -21,12 +21,13 @@ ATTRIBUTION = "Data provided by Cargus"
 def build_device_info(entry: ConfigEntry) -> DeviceInfo:
     """Return the DeviceInfo shared by every entity of this hub.
 
-    Each account gets its own device, named after the account.
+    The account is left out of the name: every Home Assistant user can read
+    it in friendly names and entity ids, not just admins.
     """
     is_account = entry.data.get(CONF_SOURCE) == SOURCE_ACCOUNT
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title if is_account else "Cargus",
+        name="Cargus account" if is_account else "Cargus",
         manufacturer="Cargus",
         entry_type=DeviceEntryType.SERVICE,
         configuration_url=CONFIGURATION_URL,

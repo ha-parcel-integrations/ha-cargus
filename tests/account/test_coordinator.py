@@ -115,13 +115,9 @@ async def test_setup_splits_incoming_and_outgoing(hass):
     new = next(p for p in coordinator.data if p["barcode"] == NEW_AWB)
     assert new["status"] is ParcelStatus.REGISTERED
 
-    assert (
-        hass.states.get("sensor.cargus_user_example_com_incoming_parcels").state == "2"
-    )
-    assert (
-        hass.states.get("sensor.cargus_user_example_com_outgoing_parcels").state == "1"
-    )
-    assert hass.states.get(f"sensor.cargus_user_example_com_parcel_{OUT_AWB}")
+    assert hass.states.get("sensor.cargus_account_incoming_parcels").state == "2"
+    assert hass.states.get("sensor.cargus_account_outgoing_parcels").state == "1"
+    assert hass.states.get(f"sensor.cargus_account_parcel_{OUT_AWB}")
     # Account entries take no codes, so no services.
     assert not hass.services.has_service(DOMAIN, "track_parcel")
 
@@ -278,7 +274,7 @@ async def test_window_reaches_the_calendar_sensor(hass):
     entry = await _setup(hass, _entry(), rows=[row], traces=out_today)
     parcel = entry.runtime_data.coordinator.data[0]
     assert parcel["planned_from"] == "2099-07-23T10:00:00+03:00"
-    state = hass.states.get("sensor.cargus_user_example_com_next_delivery")
+    state = hass.states.get("sensor.cargus_account_next_delivery")
     assert state.state.startswith("2099-07-23T07:00:00")
 
 
