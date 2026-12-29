@@ -138,7 +138,7 @@ Standard HA removal applies: **Settings → Devices & Services → Cargus → �
 | `sensor.cargus_outgoing_parcels` | Account only: parcels you sent that are still on their way |
 | `sensor.cargus_outgoing_delivered_parcels` | Account only: recently delivered parcels you sent |
 
-An account entry's entities carry the account in their names, for example `sensor.cargus_<account>_incoming_parcels`. A delivered parcel moves from its per-parcel sensor to the delivered sensor automatically.
+An account entry's entity IDs start with `cargus_account`, for example `sensor.cargus_account_incoming_parcels`. With several accounts, rename the devices to tell them apart. Entities created before 2.0.1 keep their old entity IDs. A delivered parcel moves from its per-parcel sensor to the delivered sensor automatically.
 
 ## Parcel status reference
 
